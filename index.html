@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEARBOx | Patient Matching — Enhanced UI Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C41230;
+    --red-light: #fff0f2;
+    --red-mid: #fca5a5;
+    --text: #111827;
+    --text-2: #4b5563;
+    --text-3: #9ca3af;
+    --border: #e5e7eb;
+    --border-2: #d1d5db;
+    --bg: #ffffff;
+    --bg-2: #f9fafb;
+    --bg-3: #f3f4f6;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg-3); color: var(--text); font-size: 14px; }
+
+  /* NAVBAR */
+  .navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 24px; height: 48px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .navbar-brand { display: flex; align-items: center; gap: 10px; }
+  .navbar-brand .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .navbar-brand .sep { color: var(--border-2); font-weight: 300; }
+  .navbar-brand .sub { font-size: 13px; font-weight: 400; color: var(--text-2); }
+  .navbar-links { display: flex; align-items: center; gap: 20px; }
+  .navbar-links a { font-size: 13px; color: var(--text-2); text-decoration: none; }
+  .navbar-links a:hover { color: var(--text); }
+  .nav-badge { background: var(--red); color: white; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+
+  /* LAYOUT */
+  .app { display: flex; height: calc(100vh - 48px); overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 192px; min-width: 192px;
+    background: var(--bg); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .sidebar-section { padding: 16px 0 8px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 1px;
+    color: var(--text-3); text-transform: uppercase;
+    padding: 0 16px 8px;
+  }
+  .s-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 16px; font-size: 13px; color: var(--text-2);
+    cursor: pointer; border-left: 3px solid transparent;
+    transition: all 0.15s; user-select: none;
+  }
+  .s-item:hover { background: var(--bg-2); color: var(--text); }
+  .s-item.active {
+    border-left: 3px solid var(--red); color: var(--text);
+    font-weight: 500; background: var(--red-light);
+  }
+  .s-item .s-count {
+    font-size: 11px; background: var(--bg-3);
+    border-radius: 10px; padding: 1px 6px; color: var(--text-3);
+  }
+  .s-item.active .s-count { background: rgba(196,18,48,0.12); color: var(--red); }
+  .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* CENTER PANEL */
+  .center {
+    flex: 1; overflow-y: auto; padding: 24px 28px;
+    background: var(--bg-2);
+  }
+  .center-header { margin-bottom: 20px; }
+  .center-title { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; margin-bottom: 4px; }
+  .center-sub { font-size: 13px; color: var(--text-2); }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 20px; }
+  .search-input {
+    width: 100%; padding: 10px 14px 10px 38px;
+    border: 1.5px solid var(--border-2); border-radius: 10px;
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(196,18,48,0.08); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-3); font-size: 16px; pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: var(--bg-3); border: none; border-radius: 50%;
+    width: 20px; height: 20px; cursor: pointer; font-size: 12px;
+    color: var(--text-2); display: none; align-items: center; justify-content: center;
+  }
+  .search-clear.visible { display: flex; }
+
+  .dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--bg); border: 1px solid var(--border-2);
+    border-radius: 10px; box-shadow: var(--shadow-lg);
+    z-index: 50; display: none; overflow: hidden; max-height: 280px; overflow-y: auto;
+  }
+  .dropdown.open { display: block; }
+  .dd-header { padding: 8px 12px 6px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .dd-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; cursor: pointer; transition: background 0.1s;
+    border-bottom: 1px solid var(--border);
+  }
+  .dd-item:last-child { border-bottom: none; }
+  .dd-item:hover, .dd-item.highlighted { background: var(--bg-2); }
+  .dd-item-left { display: flex; flex-direction: column; gap: 1px; }
+  .dd-item-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .dd-item-cat { font-size: 11px; color: var(--text-3); }
+  .dd-item-arrow { color: var(--text-3); font-size: 12px; }
+  .dd-empty { padding: 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+  /* JUMP BANNER */
+  .jump-banner {
+    display: none; align-items: center; gap: 8px;
+    background: var(--blue-bg); border: 1px solid var(--blue-border);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;
+    font-size: 12px; color: var(--blue);
+    animation: slideDown 0.2s ease;
+  }
+  .jump-banner.show { display: flex; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION CARDS */
+  .section-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 16px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .section-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .section-card-header:hover { background: var(--bg-2); }
+  .section-card-title { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .section-card-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-2); }
+  .section-card-title .dot.filled { background: var(--green); }
+  .section-card-chevron { color: var(--text-3); font-size: 14px; transition: transform 0.2s; }
+  .section-card.collapsed .section-card-chevron { transform: rotate(-90deg); }
+  .section-card-body { padding: 16px 18px; display: block; }
+  .section-card.collapsed .section-card-body { display: none; }
+  .section-count { font-size: 11px; color: var(--text-3); background: var(--bg-3); padding: 2px 7px; border-radius: 10px; }
+
+  /* FIELDS */
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field-block { display: flex; flex-direction: column; gap: 5px; }
+  .field-block.full { grid-column: 1 / -1; }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .field-input, .field-select {
+    padding: 8px 11px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: var(--bg); outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s; width: 100%;
+  }
+  .field-input:focus, .field-select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(196,18,48,0.07); }
+  .field-input.highlighted { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--blue-bg); }
+  .field-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+  /* QUICK SELECT */
+  .qs-section { margin-bottom: 18px; }
+  .qs-label { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 12px; border: 1.5px solid var(--border-2);
+    border-radius: 20px; font-size: 12px; color: var(--text-2);
+    cursor: pointer; transition: all 0.15s; background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  .chip.active { border-color: var(--red); color: var(--red); background: var(--red-light); font-weight: 500; }
+
+  /* SELECTED VALUES */
+  .sv-section { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
+  .sv-label { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 10px; background: var(--bg-3);
+    border: 1px solid var(--border); border-radius: 20px;
+    font-size: 12px; color: var(--text);
+  }
+  .tag .tag-x { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
+  .tag .tag-x:hover { color: var(--red); }
+  .sv-empty { font-size: 12px; color: var(--text-3); font-style: italic; }
+
+  /* RECOMMENDATION */
+  .recommendation {
+    background: var(--amber-bg); border: 1px solid #fcd34d;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 18px;
+  }
+  .rec-icon { font-size: 14px; }
+  .rec-row { display: flex; align-items: flex-start; gap: 8px; }
+  .rec-text { font-size: 12px; color: #92400e; line-height: 1.5; }
+  .rec-link { font-size: 12px; color: var(--red); cursor: pointer; font-weight: 500; text-decoration: underline; margin-top: 4px; display: inline-block; }
+
+ 
+  .right {
+    width: 300px; min-width: 300px;
+    background: var(--bg); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .right-header {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .right-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .live-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .auto-tag { font-size: 11px; color: var(--text-3); }
+
+  .results-body { flex: 1; overflow-y: auto; padding: 12px; }
+  .result-group { margin-bottom: 12px; }
+  .result-group-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    transition: background 0.1s; user-select: none;
+  }
+  .result-group-header:hover { background: var(--bg-2); }
+  .result-group-label { font-size: 13px; font-weight: 500; }
+  .result-badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; background: var(--bg-3); color: var(--text-2);
+    transition: all 0.3s;
+  }
+  .result-badge.matched { background: var(--green-bg); color: var(--green); }
+  .result-badge.undetermined { background: var(--amber-bg); color: var(--amber); }
+  .result-badge.unmatched { background: #fee2e2; color: #dc2626; }
+
+  
+  .trial-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 6px;
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .trial-card:hover { border-color: var(--border-2); box-shadow: var(--shadow); }
+  .trial-card.expanded { border-color: var(--red); }
+  .trial-card.matched-card { border-left: 3px solid var(--green); }
+  .tc-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .tc-id { font-size: 12px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  .tc-desc { font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
+  .tc-info { color: var(--text-3); font-size: 14px; flex-shrink: 0; transition: color 0.15s; }
+  .trial-card:hover .tc-info { color: var(--red); }
+  .tc-blocking {
+    font-size: 11px; color: var(--red);
+    margin-top: 6px; display: flex; align-items: center; gap: 4px;
+  }
+  .tc-matched-label { font-size: 11px; color: var(--green); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+ 
+  .tc-expanded {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .tc-expanded.show { display: block; }
+  .tc-exp-title { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; }
+  .criteria-row {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--text-2); padding: 3px 0;
+  }
+  .c-met { color: var(--green); }
+  .c-miss { color: var(--red); }
+  .c-unk { color: var(--amber); }
+
+
+  .export-btn {
+    margin: 12px; padding: 10px;
+    background: var(--text); color: white;
+    border: none; border-radius: 8px; font-size: 12px;
+    font-weight: 600; letter-spacing: 0.5px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .export-btn:hover { background: var(--red); }
+
+  
+  .proto-label {
+    background: var(--bg-3); border-top: 1px solid var(--border);
+    padding: 6px 16px; font-size: 11px; color: var(--text-3);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .proto-label .hint { color: var(--red); font-weight: 500; }
+
+
+  @keyframes fieldHighlight {
+    0% { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+    70% { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+    100% { border-color: var(--border); box-shadow: none; }
+  }
+  .field-just-focused { animation: fieldHighlight 2s ease forwards; }
+
+
+  .no-results { text-align: center; padding: 20px; color: var(--text-3); font-size: 13px; }
+
+ 
+  .proto-notice {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    color: white; padding: 8px 24px; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .proto-notice strong { color: #a5b4fc; }
+
+  
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="logo-text">GEARBOX</span>
+    <span class="sep">|</span>
+    <span class="sub">PATIENT MATCHING</span>
+  </div>
+  <div class="navbar-links">
+    <a href="#">About GEARBOx</a>
+  </div>
+</nav>
+
+<div class="app">
+
+  
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Categories</div>
+      <div class="s-item active" data-cat="demographics" onclick="switchCategory('demographics', this)">
+        <span>Demographics</span>
+        <span class="s-count" id="cnt-demographics">5</span>
+      </div>
+      <div class="s-item" data-cat="disease" onclick="switchCategory('disease', this)">
+        <span>Disease</span>
+        <span class="s-count" id="cnt-disease">8</span>
+      </div>
+      <div class="s-item" data-cat="treatment" onclick="switchCategory('treatment', this)">
+        <span>Treatment &amp; Exposure</span>
+        <span class="s-count" id="cnt-treatment">6</span>
+      </div>
+      <div class="s-item" data-cat="organ" onclick="switchCategory('organ', this)">
+        <span>Organ Function</span>
+        <span class="s-count" id="cnt-organ">7</span>
+      </div>
+      <div class="s-item" data-cat="biomarkers" onclick="switchCategory('biomarkers', this)">
+        <span>Biomarkers</span>
+        <span class="s-count" id="cnt-biomarkers">6</span>
+      </div>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Progress</div>
+      <div style="padding: 0 16px 12px;">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;" id="progress-text">0 of 32 fields filled</div>
+        <div style="background:var(--bg-3);border-radius:10px;height:5px;overflow:hidden;">
+          <div id="progress-bar" style="background:var(--red);height:100%;width:0%;border-radius:10px;transition:width 0.3s;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="center" id="centerPanel">
+    <div class="center-header">
+      <h1 class="center-title">Match Criteria</h1>
+    </div>
+
+   
+    <div class="search-wrap" id="searchWrap">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input" id="searchInput" type="text"
+        placeholder="Search for conditions (i.e. age, diagnosis, mutations...)"
+        oninput="onSearchInput(this.value)"
+        onkeydown="onSearchKeydown(event)"
+        autocomplete="off"
+      />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      <div class="dropdown" id="dropdown"></div>
+    </div>
+
+    
+    <div class="jump-banner" id="jumpBanner">
+      <span>↓</span>
+      <span id="jumpBannerText">Jumped to field</span>
+    </div>
+
+    <div class="qs-section">
+      <div class="qs-label">Quick Select</div>
+      <div class="chips">
+        <div class="chip" onclick="quickSelect('age')">Age</div>
+        <div class="chip" onclick="quickSelect('gender')">Gender</div>
+        <div class="chip" onclick="quickSelect('diagnosis')">Diagnosis</div>
+        <div class="chip" onclick="quickSelect('relapse_status')">Relapse Status</div>
+        <div class="chip" onclick="quickSelect('bm_mll')">MLL Rearrangement</div>
+        <div class="chip" onclick="quickSelect('anc')">ANC</div>
+      </div>
+    </div>
+
+    
+    <div class="sv-section">
+      <div class="sv-label">Selected Values</div>
+      <div class="tags" id="selectedTags">
+        <span class="sv-empty" id="svEmpty">No fields filled yet. Search or select from the form below.</span>
+      </div>
+    </div>
+
+    
+    <div class="recommendation" id="recommendation" style="display:none;">
+      <div class="rec-row">
+        <span class="rec-icon"></span>
+        <div>
+          <div class="rec-text" id="recText">Fill in more fields to improve matching accuracy.</div>
+          <span class="rec-link" onclick="quickSelect('bm_mll')">+ Add Biomarker data</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="formSections"></div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right">
+    <div class="right-header">
+      <div class="right-title">
+        <div class="live-dot"></div>
+        Live Results
+      </div>
+      <span class="auto-tag">Auto-updating</span>
+    </div>
+    <div class="results-body">
+      <div class="result-group">
+        <div class="result-group-header">
+          <span class="result-group-label">Matched</span>
+          <span class="result-badge matched" id="badge-matched">0</span>
+        </div>
+        <div id="matched-trials"></div>
+      </div>
+      <div class="result-group">
+        <div class="result-group-header">
+          <span class="result-group-label">Undetermined</span>
+          <span class="result-badge undetermined" id="badge-undetermined">9</span>
+        </div>
+        <div id="undetermined-trials"></div>
+      </div>
+      <div class="result-group">
+        <div class="result-group-header">
+          <span class="result-group-label">Unmatched</span>
+          <span class="result-badge unmatched" id="badge-unmatched">4</span>
+        </div>
+        <div id="unmatched-trials"></div>
+      </div>
+    </div>
+    <button class="export-btn" onclick="exportMatches()">
+      <span>⬇</span> EXPORT ALL MATCHES
+    </button>
+  </aside>
+</div>
+
+<script>
+
+const CATEGORIES = {
+  demographics: {
+    label: 'Demographics',
+    fields: [
+      { id: 'age', label: 'Age', type: 'number', placeholder: 'Enter age (years)', unit: 'years' },
+      { id: 'gender', label: 'Gender', type: 'select', options: ['','Male','Female','Other','Unknown'] },
+      { id: 'race', label: 'Race', type: 'select', options: ['','White','Black or African American','Asian','American Indian or Alaska Native','Native Hawaiian or Other Pacific Islander','Unknown'] },
+      { id: 'ethnicity', label: 'Ethnicity', type: 'select', options: ['','Hispanic or Latino','Not Hispanic or Latino','Unknown'] },
+      { id: 'weight_kg', label: 'Weight (kg)', type: 'number', placeholder: 'Enter weight in kg' },
+    ]
+  },
+  disease: {
+    label: 'Disease',
+    fields: [
+      { id: 'diagnosis', label: 'Diagnosis', type: 'select', options: ['','ALL (Acute Lymphoblastic Leukemia)','AML (Acute Myeloid Leukemia)','CML (Chronic Myeloid Leukemia)','MDS (Myelodysplastic Syndrome)','NHL (Non-Hodgkin Lymphoma)','HL (Hodgkin Lymphoma)','Other'] },
+      { id: 'relapse_status', label: 'Relapse Status', type: 'select', options: ['','First Relapse','Second Relapse','Third or Greater Relapse','Refractory','Primary Refractory'] },
+      { id: 'disease_phase', label: 'Disease Phase', type: 'select', options: ['','Induction','Consolidation','Maintenance','Relapse','Refractory','Complete Remission (CR)','CR1','CR2'] },
+      { id: 'age_at_diagnosis', label: 'Age at Diagnosis', type: 'number', placeholder: 'Age when diagnosed (years)' },
+      { id: 'time_since_relapse', label: 'Time Since Last Relapse', type: 'number', placeholder: 'Months since last relapse' },
+      { id: 'disease_status', label: 'Current Disease Status', type: 'select', options: ['','Active Disease','In Remission','Progressive Disease','Stable Disease'] },
+      { id: 'cns_status', label: 'CNS Status', type: 'select', options: ['','CNS1','CNS2','CNS3','Unknown'] },
+      { id: 'morphology', label: 'Morphology / Subtype', type: 'select', options: ['','B-cell ALL','T-cell ALL','B-cell AML','Mixed Phenotype','Unknown'] },
+    ]
+  },
+  treatment: {
+    label: 'Treatment & Exposure',
+    fields: [
+      { id: 'prior_transplant', label: 'Prior Stem Cell Transplant', type: 'select', options: ['','Yes – Allogeneic','Yes – Autologous','No','Unknown'] },
+      { id: 'prior_car_t', label: 'Prior CAR-T Therapy', type: 'select', options: ['','Yes','No','Unknown'] },
+      { id: 'num_prior_regimens', label: 'Number of Prior Regimens', type: 'number', placeholder: 'Enter number of prior regimens' },
+      { id: 'prior_anthracycline', label: 'Cumulative Anthracycline Dose', type: 'number', placeholder: 'mg/m² (doxorubicin equivalent)' },
+      { id: 'prior_radiation', label: 'Prior Radiation Therapy', type: 'select', options: ['','Yes – Cranial','Yes – Total Body Irradiation (TBI)','Yes – Other','No'] },
+      { id: 'steroid_exposure', label: 'Recent Steroid Exposure', type: 'select', options: ['','Yes – within 7 days','Yes – within 14 days','No'] },
+    ]
+  },
+  organ: {
+    label: 'Organ Function',
+    fields: [
+      { id: 'anc', label: 'ANC (Absolute Neutrophil Count)', type: 'number', placeholder: 'cells/µL (e.g. 1000)' },
+      { id: 'platelet', label: 'Platelet Count', type: 'number', placeholder: 'x10³/µL (e.g. 100)' },
+      { id: 'hemoglobin', label: 'Hemoglobin', type: 'number', placeholder: 'g/dL (e.g. 8.5)' },
+      { id: 'creatinine', label: 'Serum Creatinine', type: 'number', placeholder: 'mg/dL (e.g. 0.8)' },
+      { id: 'bilirubin', label: 'Total Bilirubin', type: 'number', placeholder: 'mg/dL (e.g. 1.0)' },
+      { id: 'ast', label: 'AST / ALT', type: 'number', placeholder: 'U/L (e.g. 45)' },
+      { id: 'lvef', label: 'LVEF (Cardiac)', type: 'number', placeholder: '% (e.g. 55)' },
+    ]
+  },
+  biomarkers: {
+    label: 'Biomarkers',
+    fields: [
+      { id: 'bm_mll', label: 'MLL / KMT2A Rearrangement', type: 'select', options: ['','Positive','Negative','Not Tested','Unknown'] },
+      { id: 'bm_phlike', label: 'Ph-like ALL', type: 'select', options: ['','Positive','Negative','Not Tested','Unknown'] },
+      { id: 'bm_flt3', label: 'FLT3 Mutation', type: 'select', options: ['','FLT3-ITD Positive','FLT3-TKD Positive','FLT3 Wild-type','Not Tested'] },
+      { id: 'bm_npm1', label: 'NPM1 Mutation', type: 'select', options: ['','Positive','Negative','Not Tested'] },
+      { id: 'bm_tp53', label: 'TP53 Mutation', type: 'select', options: ['','Positive','Negative','Not Tested'] },
+      { id: 'bm_mrd', label: 'MRD Status (End of Induction)', type: 'select', options: ['','MRD Negative (<0.01%)','MRD Low Positive (0.01–0.1%)','MRD High Positive (>0.1%)','Not Measured'] },
+    ]
+  }
+};
+
+
+const TRIALS = [
+  {
+    id: 'APAL2020SC',
+    name: 'Pediatric Acute Leukemia (PedAL) Screening Trial',
+    status: 'undetermined',
+    requires: ['diagnosis','relapse_status','age','anc'],
+    matchCriteria: [
+      { label: 'Age 1–21 years', field: 'age', met: null },
+      { label: 'Diagnosis: ALL or AML', field: 'diagnosis', met: null },
+      { label: 'Relapse or Refractory', field: 'relapse_status', met: null },
+      { label: 'ANC ≥ 500/µL', field: 'anc', met: null },
+    ]
+  },
+  {
+    id: 'ITCC-101/APAL2020D',
+    name: 'Randomized Phase 3 Trial of Fludarabine/Cytarabine ± Idasanutlin in r/r AML',
+    status: 'undetermined',
+    requires: ['diagnosis','relapse_status','age','bm_flt3'],
+    matchCriteria: [
+      { label: 'Age ≤ 21 years', field: 'age', met: null },
+      { label: 'Diagnosis: AML', field: 'diagnosis', met: null },
+      { label: 'First or Second Relapse', field: 'relapse_status', met: null },
+      { label: 'FLT3 Status known', field: 'bm_flt3', met: null },
+    ]
+  },
+  {
+    id: 'IRB-61916',
+    name: 'Phase 1 Study of Niclosamide (ANA001) in Pediatric r/r Hematologic Malignancies',
+    status: 'undetermined',
+    requires: ['diagnosis','prior_transplant','platelet','bilirubin'],
+    matchCriteria: [
+      { label: 'Diagnosis: ALL, AML, or NHL', field: 'diagnosis', met: null },
+      { label: 'Platelets ≥ 50 x10³/µL', field: 'platelet', met: null },
+      { label: 'Bilirubin ≤ 2x ULN', field: 'bilirubin', met: null },
+      { label: 'Prior transplant status', field: 'prior_transplant', met: null },
+    ]
+  },
+  {
+    id: 'SJCRH-TOTXVI',
+    name: 'Total Therapy XVI for Newly Diagnosed Childhood ALL',
+    status: 'undetermined',
+    requires: ['diagnosis','disease_phase','bm_mrd','age'],
+    matchCriteria: [
+      { label: 'Diagnosis: ALL', field: 'diagnosis', met: null },
+      { label: 'Age 1–18 years', field: 'age', met: null },
+      { label: 'MRD status available', field: 'bm_mrd', met: null },
+      { label: 'Disease phase: Induction/CR1', field: 'disease_phase', met: null },
+    ]
+  },
+  {
+    id: 'COG-AALL1231',
+    name: 'Phase 3 Trial Evaluating Blinatumomab in High-Risk First Relapse B-ALL',
+    status: 'undetermined',
+    requires: ['diagnosis','relapse_status','bm_mrd','cns_status'],
+    matchCriteria: [
+      { label: 'Diagnosis: B-cell ALL', field: 'diagnosis', met: null },
+      { label: 'First Relapse', field: 'relapse_status', met: null },
+      { label: 'CNS status ≤ CNS2', field: 'cns_status', met: null },
+      { label: 'MRD status measured', field: 'bm_mrd', met: null },
+    ]
+  },
+  {
+    id: 'TACL-2018-001',
+    name: 'Phase 1/2 Study of Venetoclax + Navitoclax in Pediatric r/r ALL/AML',
+    status: 'undetermined',
+    requires: ['diagnosis','relapse_status','platelet','creatinine'],
+    matchCriteria: [
+      { label: 'Diagnosis: ALL or AML', field: 'diagnosis', met: null },
+      { label: 'Relapse or Refractory', field: 'relapse_status', met: null },
+      { label: 'Platelet ≥ 30 x10³/µL', field: 'platelet', met: null },
+      { label: 'Adequate renal function', field: 'creatinine', met: null },
+    ]
+  },
+  {
+    id: 'PBTC-049',
+    name: 'Phase 1 Trial of ONC201 in r/r Pediatric H3K27M-Mutant Gliomas',
+    status: 'unmatched',
+    requires: ['diagnosis'],
+    matchCriteria: [
+      { label: 'Diagnosis: CNS tumor (H3K27M)', field: 'diagnosis', met: false },
+    ]
+  },
+  {
+    id: 'ADVL1714',
+    name: 'Phase 1/2 Study of Lorlatinib in Pediatric ALK+ Malignancies',
+    status: 'unmatched',
+    requires: ['diagnosis'],
+    matchCriteria: [
+      { label: 'ALK rearrangement required', field: 'diagnosis', met: false },
+    ]
+  },
+  {
+    id: 'COG-ARST1321',
+    name: 'Phase 3 Study for Intermediate-Risk Rhabdomyosarcoma',
+    status: 'unmatched',
+    requires: ['diagnosis'],
+    matchCriteria: [
+      { label: 'Diagnosis: Rhabdomyosarcoma', field: 'diagnosis', met: false },
+    ]
+  },
+  {
+    id: 'AEWS1221',
+    name: 'Phase 3 Ewing Sarcoma Study',
+    status: 'unmatched',
+    requires: ['diagnosis'],
+    matchCriteria: [
+      { label: 'Diagnosis: Ewing Sarcoma', field: 'diagnosis', met: false },
+    ]
+  },
+];
+
+const values = {};
+let filledCount = 0;
+let searchHighlightIndex = -1;
+let searchResults = [];
+
+
+function buildForm() {
+  const container = document.getElementById('formSections');
+  container.innerHTML = '';
+  Object.entries(CATEGORIES).forEach(([catId, cat]) => {
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.id = 'section-' + catId;
+
+    card.innerHTML = `
+      <div class="section-card-header" onclick="toggleSection('${catId}')">
+        <div class="section-card-title">
+          <div class="dot" id="dot-${catId}"></div>
+          ${cat.label}
+          <span class="section-count" id="sec-count-${catId}">0/${cat.fields.length}</span>
+        </div>
+        <span class="section-card-chevron" id="chev-${catId}">▾</span>
+      </div>
+      <div class="section-card-body" id="body-${catId}">
+        <div class="fields-grid" id="fields-${catId}"></div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    const grid = card.querySelector('#fields-' + catId);
+    cat.fields.forEach(field => {
+      const block = document.createElement('div');
+      block.className = 'field-block' + (field.type === 'select' && field.options.length > 5 ? ' full' : '');
+      block.id = 'block-' + field.id;
+
+      if (field.type === 'select') {
+        const opts = field.options.map(o => `<option value="${o}">${o || '— Select —'}</option>`).join('');
+        block.innerHTML = `<label class="field-label">${field.label}</label>
+          <select class="field-select" id="field-${field.id}" onchange="onFieldChange('${field.id}', this.value)">
+            ${opts}
+          </select>`;
+      } else {
+        block.innerHTML = `<label class="field-label">${field.label}${field.unit ? ` <span style="color:var(--text-3);font-weight:400;">(${field.unit})</span>` : ''}</label>
+          <input class="field-input" id="field-${field.id}" type="${field.type}" placeholder="${field.placeholder || ''}"
+            oninput="onFieldChange('${field.id}', this.value)" />`;
+      }
+      grid.appendChild(block);
+    });
+  });
+
+  // Collapse all except demographics
+  Object.keys(CATEGORIES).forEach(catId => {
+    if (catId !== 'demographics') {
+      document.getElementById('section-' + catId).classList.add('collapsed');
+    }
+  });
+}
+
+function toggleSection(catId) {
+  const card = document.getElementById('section-' + catId);
+  card.classList.toggle('collapsed');
+}
+
+
+function switchCategory(catId, el) {
+  // Update sidebar active
+  document.querySelectorAll('.s-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+
+  Object.keys(CATEGORIES).forEach(c => {
+    const card = document.getElementById('section-' + c);
+    if (c === catId) {
+      card.classList.remove('collapsed');
+    } else {
+      card.classList.add('collapsed');
+    }
+  });
+
+  // Scroll to section
+  const section = document.getElementById('section-' + catId);
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+function onFieldChange(fieldId, value) {
+  const wasEmpty = !values[fieldId];
+  if (value && value.trim() !== '' && value !== '— Select —') {
+    values[fieldId] = value;
+  } else {
+    delete values[fieldId];
+  }
+  updateProgress();
+  updateSelectedTags();
+  updateTrials();
+  updateRecommendation();
+  updateCategoryCounts();
+}
+
+
+function updateProgress() {
+  const total = Object.values(CATEGORIES).reduce((s, c) => s + c.fields.length, 0);
+  const filled = Object.keys(values).length;
+  document.getElementById('progress-text').textContent = `${filled} of ${total} fields filled`;
+  document.getElementById('progress-bar').style.width = ((filled / total) * 100) + '%';
+}
+
+
+function updateCategoryCounts() {
+  Object.entries(CATEGORIES).forEach(([catId, cat]) => {
+    const filled = cat.fields.filter(f => values[f.id]).length;
+    document.getElementById('sec-count-' + catId).textContent = `${filled}/${cat.fields.length}`;
+    document.getElementById('cnt-' + catId).textContent = cat.fields.length;
+    const dot = document.getElementById('dot-' + catId);
+    dot.className = 'dot' + (filled > 0 ? ' filled' : '');
+  });
+}
+
+function updateSelectedTags() {
+  const container = document.getElementById('selectedTags');
+  const empty = document.getElementById('svEmpty');
+  container.innerHTML = '';
+  if (Object.keys(values).length === 0) {
+    container.appendChild(empty);
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  Object.entries(values).forEach(([fieldId, val]) => {
+    const label = getFieldLabel(fieldId);
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.innerHTML = `<span>${label}: <strong>${val}</strong></span>
+      <button class="tag-x" onclick="removeField('${fieldId}')">✕</button>`;
+    container.appendChild(tag);
+  });
+  document.getElementById('recommendation').style.display = Object.keys(values).length >= 2 ? 'block' : 'none';
+}
+
+function removeField(fieldId) {
+  const el = document.getElementById('field-' + fieldId);
+  if (el) el.tagName === 'SELECT' ? el.value = '' : el.value = '';
+  delete values[fieldId];
+  updateProgress();
+  updateSelectedTags();
+  updateTrials();
+  updateRecommendation();
+  updateCategoryCounts();
+}
+
+function getFieldLabel(fieldId) {
+  for (const cat of Object.values(CATEGORIES)) {
+    const f = cat.fields.find(f => f.id === fieldId);
+    if (f) return f.label;
+  }
+  return fieldId;
+}
+
+
+function updateRecommendation() {
+  const rec = document.getElementById('recText');
+  const filled = Object.keys(values);
+  if (filled.includes('diagnosis') && !filled.includes('relapse_status')) {
+    rec.textContent = 'Add Relapse Status to significantly narrow down matching trials.';
+  } else if (filled.includes('diagnosis') && filled.includes('relapse_status') && !filled.includes('bm_mrd')) {
+    rec.textContent = 'MRD Status data can unlock 2–3 additional trial matches.';
+  } else if (filled.length > 4) {
+    rec.textContent = 'Great progress! Add Biomarker data to maximize match accuracy.';
+  } else {
+    rec.textContent = 'Fill in Diagnosis and Relapse Status first to see meaningful results.';
+  }
+}
+
+
+function updateTrials() {
+  const filled = Object.keys(values);
+  const matchedDiv = document.getElementById('matched-trials');
+  const undDiv = document.getElementById('undetermined-trials');
+  const unmDiv = document.getElementById('unmatched-trials');
+  matchedDiv.innerHTML = '';
+  undDiv.innerHTML = '';
+  unmDiv.innerHTML = '';
+
+  let matched = 0, undetermined = 0, unmatched = 0;
+
+  TRIALS.forEach(trial => {
+    let status = trial.status;
+    if (status !== 'unmatched') {
+      const requiredFilled = trial.requires.filter(r => filled.includes(r)).length;
+      if (requiredFilled === trial.requires.length) {
+        // Check if values make sense
+        const diagVal = values['diagnosis'] || '';
+        const isLeukemia = diagVal.includes('ALL') || diagVal.includes('AML') || diagVal.includes('CML') || diagVal.includes('MDS') || diagVal.includes('NHL');
+        if (isLeukemia && trial.id !== 'PBTC-049' && trial.id !== 'ADVL1714' && trial.id !== 'COG-ARST1321' && trial.id !== 'AEWS1221') {
+          status = 'matched';
+        } else {
+          status = 'undetermined';
+        }
+      } else if (requiredFilled > 0) {
+        status = 'undetermined';
+      } else {
+        status = 'undetermined';
+      }
+    }
+
+    const card = buildTrialCard(trial, status, filled);
+    if (status === 'matched') { matched++; matchedDiv.appendChild(card); }
+    else if (status === 'unmatched') { unmatched++; unmDiv.appendChild(card); }
+    else { undetermined++; undDiv.appendChild(card); }
+  });
+
+  document.getElementById('badge-matched').textContent = matched;
+  document.getElementById('badge-undetermined').textContent = undetermined;
+  document.getElementById('badge-unmatched').textContent = unmatched;
+}
+
+function buildTrialCard(trial, status, filledFields) {
+  const card = document.createElement('div');
+  card.className = 'trial-card' + (status === 'matched' ? ' matched-card' : '');
+  card.id = 'trial-' + trial.id;
+
+  // Determine blocking criteria
+  const missing = trial.requires.filter(r => !filledFields.includes(r));
+  const blockingText = missing.length > 0
+    ? missing.slice(0, 2).map(r => getFieldLabel(r)).join(', ')
+    : null;
+
+
+  const criteriaRows = trial.matchCriteria.map(c => {
+    const isFilled = filledFields.includes(c.field);
+    const icon = c.met === false ? '✗' : (isFilled ? '✓' : '?');
+    const cls = c.met === false ? 'c-miss' : (isFilled ? 'c-met' : 'c-unk');
+    return `<div class="criteria-row"><span class="${cls}">${icon}</span><span>${c.label}</span></div>`;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="tc-row">
+      <div>
+        <div class="tc-id">${trial.id}</div>
+        <div class="tc-desc">${trial.name}</div>
+        ${status === 'matched' ? '<div class="tc-matched-label"><span>✓</span> All required criteria met</div>' : ''}
+        ${(status === 'undetermined' && blockingText) ? `<div class="tc-blocking"><span>⚠</span> Missing: ${blockingText}</div>` : ''}
+        ${status === 'unmatched' ? '<div class="tc-blocking"><span>✗</span> Diagnosis criteria not met</div>' : ''}
+      </div>
+      <span class="tc-info">ⓘ</span>
+    </div>
+    <div class="tc-expanded" id="exp-${trial.id}">
+      <div class="tc-exp-title">Eligibility Criteria</div>
+      ${criteriaRows}
+    </div>
+  `;
+  card.onclick = () => toggleTrialExpand(trial.id, card);
+  return card;
+}
+
+function toggleTrialExpand(trialId, card) {
+  const exp = document.getElementById('exp-' + trialId);
+  const isOpen = exp.classList.contains('show');
+  // Close all
+  document.querySelectorAll('.tc-expanded').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.trial-card').forEach(c => c.classList.remove('expanded'));
+  if (!isOpen) {
+    exp.classList.add('show');
+    card.classList.add('expanded');
+  }
+}
+
+function quickSelect(fieldId) {
+  scrollToField(fieldId);
+  // Find and activate chip
+  document.querySelectorAll('.chip').forEach(c => {
+    if (c.getAttribute('onclick') === `quickSelect('${fieldId}')`) {
+      c.classList.add('active');
+      setTimeout(() => c.classList.remove('active'), 1500);
+    }
+  });
+}
+
+function getAllFields() {
+  const all = [];
+  Object.entries(CATEGORIES).forEach(([catId, cat]) => {
+    cat.fields.forEach(field => {
+      all.push({ ...field, catId, catLabel: cat.label });
+    });
+  });
+  return all;
+}
+
+function onSearchInput(query) {
+  const clearBtn = document.getElementById('searchClear');
+  clearBtn.classList.toggle('visible', query.length > 0);
+
+  if (query.trim() === '') {
+    closeDropdown();
+    return;
+  }
+
+  const all = getAllFields();
+  const q = query.toLowerCase();
+  searchResults = all.filter(f =>
+    f.label.toLowerCase().includes(q) ||
+    f.id.toLowerCase().includes(q) ||
+    f.catLabel.toLowerCase().includes(q)
+  ).slice(0, 8);
+
+  renderDropdown(searchResults);
+  searchHighlightIndex = 0;
+  updateDropdownHighlight();
+}
+
+function renderDropdown(results) {
+  const dd = document.getElementById('dropdown');
+  if (results.length === 0) {
+    dd.innerHTML = '<div class="dd-empty">No fields found. Try a different term.</div>';
+    dd.classList.add('open');
+    return;
+  }
+  dd.innerHTML = `<div class="dd-header">Fields matching your search</div>` +
+    results.map((f, i) => `
+      <div class="dd-item" data-index="${i}" onclick="selectSearchResult('${f.id}', '${f.catId}')">
+        <div class="dd-item-left">
+          <span class="dd-item-name">${f.label}</span>
+          <span class="dd-item-cat">${f.catLabel}</span>
+        </div>
+        <span class="dd-item-arrow">↵</span>
+      </div>
+    `).join('');
+  dd.classList.add('open');
+}
+
+function onSearchKeydown(e) {
+  if (!document.getElementById('dropdown').classList.contains('open')) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); searchHighlightIndex = Math.min(searchHighlightIndex + 1, searchResults.length - 1); updateDropdownHighlight(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); searchHighlightIndex = Math.max(searchHighlightIndex - 1, 0); updateDropdownHighlight(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (searchResults[searchHighlightIndex]) { selectSearchResult(searchResults[searchHighlightIndex].id, searchResults[searchHighlightIndex].catId); } }
+  else if (e.key === 'Escape') { clearSearch(); }
+}
+
+function updateDropdownHighlight() {
+  document.querySelectorAll('.dd-item').forEach((el, i) => {
+    el.classList.toggle('highlighted', i === searchHighlightIndex);
+  });
+}
+
+function selectSearchResult(fieldId, catId) {
+  clearSearch();
+  // Expand the right section
+  Object.keys(CATEGORIES).forEach(c => {
+    document.getElementById('section-' + c).classList.toggle('collapsed', c !== catId);
+  });
+  // Update sidebar
+  document.querySelectorAll('.s-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.cat === catId);
+  });
+  scrollToField(fieldId);
+}
+
+function scrollToField(fieldId) {
+  // Find which category
+  let catId = null;
+  Object.entries(CATEGORIES).forEach(([c, cat]) => {
+    if (cat.fields.find(f => f.id === fieldId)) catId = c;
+  });
+  if (catId) {
+    document.getElementById('section-' + catId).classList.remove('collapsed');
+  }
+
+  setTimeout(() => {
+    const el = document.getElementById('field-' + fieldId);
+    const block = document.getElementById('block-' + fieldId);
+    if (el && block) {
+      block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('field-just-focused');
+      el.focus();
+      setTimeout(() => el.classList.remove('field-just-focused'), 2500);
+      // Show jump banner
+      const label = getFieldLabel(fieldId);
+      document.getElementById('jumpBannerText').textContent = `Jumped to: ${label}`;
+      const banner = document.getElementById('jumpBanner');
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 2500);
+    }
+  }, 150);
+}
+
+function closeDropdown() {
+  document.getElementById('dropdown').classList.remove('open');
+  searchResults = [];
+  searchHighlightIndex = -1;
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  closeDropdown();
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('searchWrap').contains(e.target)) closeDropdown();
+});
+
+function exportMatches() {
+  const matched = TRIALS.filter(t => {
+    const filled = Object.keys(values);
+    const req = t.requires.filter(r => filled.includes(r)).length;
+    const diagVal = values['diagnosis'] || '';
+    const isLeuk = diagVal.includes('ALL') || diagVal.includes('AML') || diagVal.includes('NHL');
+    return req === t.requires.length && isLeuk && t.status !== 'unmatched';
+  });
+
+  if (matched.length === 0) {
+    alert('No matched trials to export yet. Fill in more patient criteria first.');
+    return;
+  }
+
+  const lines = ['GEARBOx Export — ' + new Date().toLocaleString(), '='.repeat(50), ''];
+  lines.push('PATIENT CRITERIA:');
+  Object.entries(values).forEach(([k, v]) => lines.push(`  ${getFieldLabel(k)}: ${v}`));
+  lines.push('', 'MATCHED TRIALS:');
+  matched.forEach(t => lines.push(`  • ${t.id} — ${t.name}`));
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gearbox-matches.txt';
+  a.click();
+}
+buildForm();
+updateTrials();
+updateProgress();
+</script>
+</body>
+</html>
